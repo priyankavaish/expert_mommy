@@ -49,8 +49,8 @@ export const POLICIES = {
         <li>To make custom pieces to your measurements</li>
         <li>To keep the website secure and working</li>
       </ul>],
-      ['Sharing your information', <p>We do not sell or rent your personal information. We share your name, phone number and address with a courier only to deliver your order. WhatsApp, payment apps and Cloudflare process data under their own privacy policies.</p>],
-      ['Cookies and browser storage', <p>We do not use advertising or tracking cookies. Your browser stores your enquiry list locally. Fonts are loaded from Google Fonts, which may receive your IP address.</p>],
+      ['Sharing your information', <p>We do not sell or rent your personal information. We share your name, phone number and address with a courier only to deliver your order. WhatsApp, payment apps, Cloudflare and, when tracking consent is granted, Meta process data under their own privacy policies.</p>],
+      ['Cookies and browser storage', <p>Your browser stores your enquiry list locally. Meta Pixel is not loaded unless a consent manager has recorded the explicit preference expertMommy_cookieConsent=accepted; without it, no Meta tracking events are sent. When enabled, Meta may receive page views, product IDs, names and listed prices, and WhatsApp enquiry clicks. The site currently has no consent banner, so the preference must be provided by a consent manager. Fonts are loaded from Google Fonts, which may receive your IP address.</p>],
       ['How long we keep it', <p>We keep order details only as long as needed to complete your order and meet legal or accounting requirements.</p>],
       ['Your choices', <p>You can ask us to see, correct or delete the personal information we hold about you by contacting us below.</p>],
       ["Children's privacy", <p>Our products are made for children, but this website is meant for parents and adults. We do not knowingly collect information from children.</p>],

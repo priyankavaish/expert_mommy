@@ -6,6 +6,7 @@ import { MessageCircle } from 'lucide-react'
 import { money, productUrl, DELIVERY_CHARGE } from '../data/whatsapp'
 import { useStore } from '../context/StoreContext'
 import { categoryName } from '../data/categories'
+import { productContentItem } from '../analytics/metaPixel'
 export default function ProductCard({ product }) {
   const { state } = useStore()
   const age = ageLabel(product)
@@ -30,7 +31,7 @@ export default function ProductCard({ product }) {
         {product.originalPrice > product.price && <s className="price-was">{money(product.originalPrice)}</s>}
         <small className="price-delivery">+ {money(DELIVERY_CHARGE)} delivery</small>
       </div>
-      {product.stock > 0 ? <a href={productUrl(product)} target="_blank" rel="noopener noreferrer" aria-label={'Enquire about ' + product.name}><MessageCircle size={15}/> Enquire</a> : <span className="muted">Sold out</span>}
+      {product.stock > 0 ? <a href={productUrl(product)} target="_blank" rel="noopener noreferrer" aria-label={'Enquire about ' + product.name} data-meta-pixel-contents={JSON.stringify([productContentItem(product)])}><MessageCircle size={15}/> Enquire</a> : <span className="muted">Sold out</span>}
     </div>
   </article>
 }

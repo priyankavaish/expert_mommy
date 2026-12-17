@@ -18,6 +18,7 @@ import AdminUsers from './pages/admin/Users'
 import AdminCoupons from './pages/admin/Coupons'
 import AdminInventory from './pages/admin/Inventory'
 import AdminDelivery from './pages/admin/Delivery'
+import MetaPixel from './components/MetaPixel'
 
 function AdminGuard({ children }) {
   const { state } = useStore()
@@ -48,28 +49,31 @@ function StorePage() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/admin-login" element={<Login />} />
-      <Route
-        path="/admin/*"
-        element={
-          <AdminGuard>
-            <AdminLayout>
-              <Routes>
-                <Route index element={<Dashboard />} />
-                <Route path="products" element={<AdminProducts />} />
-                <Route path="site-images" element={<SiteImages />} />
-                <Route path="orders" element={<AdminOrders />} />
-                <Route path="users" element={<AdminUsers />} />
-                <Route path="coupons" element={<AdminCoupons />} />
-                <Route path="inventory" element={<AdminInventory />} />
-                <Route path="delivery" element={<AdminDelivery />} />
-              </Routes>
-            </AdminLayout>
-          </AdminGuard>
-        }
-      />
-      <Route path="/*" element={<StorePage />} />
-    </Routes>
+    <>
+      <MetaPixel />
+      <Routes>
+        <Route path="/admin-login" element={<Login />} />
+        <Route
+          path="/admin/*"
+          element={
+            <AdminGuard>
+              <AdminLayout>
+                <Routes>
+                  <Route index element={<Dashboard />} />
+                  <Route path="products" element={<AdminProducts />} />
+                  <Route path="site-images" element={<SiteImages />} />
+                  <Route path="orders" element={<AdminOrders />} />
+                  <Route path="users" element={<AdminUsers />} />
+                  <Route path="coupons" element={<AdminCoupons />} />
+                  <Route path="inventory" element={<AdminInventory />} />
+                  <Route path="delivery" element={<AdminDelivery />} />
+                </Routes>
+              </AdminLayout>
+            </AdminGuard>
+          }
+        />
+        <Route path="/*" element={<StorePage />} />
+      </Routes>
+    </>
   )
 }

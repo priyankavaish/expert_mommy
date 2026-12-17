@@ -17,6 +17,25 @@ The deployed site uses a new shared database. Earlier product edits and images s
 
 Use the Cloudflare Pages runtime for API testing. The plain Vite development server renders the storefront but does not serve the D1 API.
 
+## Meta Pixel
+
+Set the public build-time variable `VITE_META_PIXEL_ID` to the Pixel ID in `.env.local` for local builds or in the Cloudflare Pages build environment before building `dist`. `.env.example` contains the current Pixel ID. The value is included in client-side assets and is not a secret.
+
+Meta Pixel is disabled unless `localStorage` contains `expertMommy_cookieConsent=accepted`; missing or any other value blocks the script and events. The app has no consent UI, so a consent manager must store the preference and dispatch `expertmommy:consent-change` on `window` after a choice. On withdrawal, store a non-`accepted` value and dispatch the same event. Testing from the browser console:
+
+```js
+localStorage.setItem('expertMommy_cookieConsent', 'accepted');
+window.dispatchEvent(new Event('expertmommy:consent-change'));
+```
+
+### Verify with Meta
+
+1. With the opt-in preference set, open the site and navigate between pages. In Meta Events Manager, open **Test Events** for this Pixel and confirm one `PageView` for each route.
+2. Open a product detail page and confirm one `ViewContent` with the product ID, name, value, and `INR` currency.
+3. Click a product enquiry and a custom WhatsApp enquiry. Confirm one `Contact` event for each click; product enquiries include product details. Confirm no `Purchase` event is sent.
+4. Install the Meta Pixel Helper browser extension. With opt-in enabled, check the page for the expected Pixel ID and events. Without opt-in, confirm that no Meta Pixel is loaded and no events are sent.
+5. Confirm WhatsApp still opens in a new tab after clicking an enquiry button.
+
 ## Checks
 
 Run `npm ci`, `npm test`, and `npm run build` with Node.js 24. The API tests run against in-memory SQLite with a D1-compatible adapter. Run a smoke test on the deployed Pages URL after configuring the real D1 binding.
