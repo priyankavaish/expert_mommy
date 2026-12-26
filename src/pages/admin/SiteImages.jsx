@@ -73,6 +73,115 @@ function GalleryEditor({ gallery, setGallery, uploading, upload }) {
   )
 }
 
+function ReviewFields({ r, update, uploading, upload }) {
+  return (
+    <>
+      <ImageEditor photo={{ src: reviewPhoto(r.photo) }} label="Review photo" upload={upload}
+        disabled={uploading} onChange={photo => update({ photo })} />
+      <label className="frow">Ordered by
+        <input className="finput" maxLength={100} value={r.author} onChange={e => update({ author: e.target.value })}/>
+      </label>
+      <label className="frow">Photo description
+        <input className="finput" maxLength={250} value={r.alt} onChange={e => update({ alt: e.target.value })}/>
+      </label>
+      <label className="frow">Source
+        <select className="finput" value={r.makerNote ? 'maker' : 'customer'} onChange={e => update({ makerNote: e.target.value === 'maker' })}>
+          <option value="customer">Customer review</option>
+          <option value="maker">From Expert Mommy</option>
+        </select>
+      </label>
+      <label className="frow">Text
+        <textarea rows={5} maxLength={3000} value={r.text} onChange={e => update({ text: e.target.value })}/>
+      </label>
+    </>
+  )
+}
+
+export function ReviewsAdmin() {
+  const { state, toast, saveSiteContent } = useStore()
+  const reviews = state.reviews ?? defaultReviews
+  const [draft, setDraft] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const adding = draft?.index === reviews.length
+
+  async function upload([file], done) {
+    setBusy(true)
+    try {
+      done([await readPhoto(file)])
+    } catch {
+      toast('Could not open this image. Try JPG, PNG or WebP.', 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function publish(list, message) {
+    setBusy(true)
+    try {
+      const slides = list.map(r => ({ ...r, makerNote: Boolean(r.makerNote) }))
+      if (await saveSiteContent(state.siteImages, state.handmadeGallery, slides, state.siteContent)) {
+        setDraft(null)
+        toast(message)
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function submit() {
+    const { index, item } = draft
+    if (!item.author.trim() || !item.text.trim() || !item.photo) {
+      toast('Add a name, review and photo.', 'error')
+      return
+    }
+    const next = [...reviews]
+    next[index] = item
+    publish(next, adding ? 'Review added.' : 'Review updated.')
+  }
+
+  function remove(index) {
+    if (window.confirm('Delete the review for ' + reviews[index].author + ' from Home and Shop?')) {
+      publish(reviews.filter((_, i) => i !== index), 'Review deleted.')
+    }
+  }
+
+  return (
+    <div className="site-image-settings">
+      <h1>Reviews</h1>
+      <p>Changes appear on both Home and Shop.</p>
+      {draft ? (
+        <fieldset disabled={busy} className="adm-card" style={{ minWidth: 0 }}>
+          <h2>{adding ? 'Add review' : 'Edit review'}</h2>
+          <ReviewFields r={draft.item} uploading={busy} upload={upload}
+            update={patch => setDraft(d => ({ ...d, item: { ...d.item, ...patch } }))} />
+          <div className="site-image-actions">
+            <button className="btn btn-primary" onClick={submit}>{adding ? 'Save review' : 'Update review'}</button>
+            <button className="btn btn-outline" onClick={() => setDraft(null)}>Cancel</button>
+          </div>
+        </fieldset>
+      ) : (
+        <>
+          <button className="btn btn-primary" disabled={busy || reviews.length >= 50}
+            onClick={() => setDraft({ index: reviews.length, item: { author: '', text: '', alt: '', photo: '', makerNote: false } })}>Add review</button>
+          {reviews.map((r, index) => (
+            <article key={index} className="adm-card site-image-editor">
+              <img src={reviewPhoto(r.photo)} alt={r.alt} />
+              <div>
+                <h3>{r.author}</h3>
+                <p style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{r.text}</p>
+                <div className="site-image-actions">
+                  <button className="btn btn-outline btn-sm" disabled={busy} onClick={() => setDraft({ index, item: r })}>Edit review</button>
+                  <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => remove(index)}>Delete review</button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </>
+      )}
+    </div>
+  )
+}
+
 function ReviewEditor({ reviews, edit, uploading, upload }) {
   function update(index, patch) {
     edit(list => list.map((item, i) => i === index ? { ...item, ...patch } : item))
@@ -88,23 +197,7 @@ function ReviewEditor({ reviews, edit, uploading, upload }) {
       {reviews.map((r, i) => (
         <div className="site-gallery-slide" key={i + ':' + r.photo.slice(-40)}>
           <h3>Slide {i + 1}</h3>
-          <ImageEditor photo={{ src: reviewPhoto(r.photo) }} label="Review photo" upload={upload}
-            disabled={uploading} onChange={photo => update(i, { photo })} />
-          <label className="frow">Ordered by
-            <input className="finput" maxLength={100} value={r.author} onChange={e => update(i, { author: e.target.value })}/>
-          </label>
-          <label className="frow">Photo description
-            <input className="finput" maxLength={250} value={r.alt} onChange={e => update(i, { alt: e.target.value })}/>
-          </label>
-          <label className="frow">Source
-            <select className="finput" value={r.makerNote ? 'maker' : 'customer'} onChange={e => update(i, { makerNote: e.target.value === 'maker' })}>
-              <option value="customer">Customer review</option>
-              <option value="maker">From Expert Mommy</option>
-            </select>
-          </label>
-          <label className="frow">Text
-            <textarea rows={5} maxLength={3000} value={r.text} onChange={e => update(i, { text: e.target.value })}/>
-          </label>
+          <ReviewFields r={r} update={patch => update(i, patch)} uploading={uploading} upload={upload} />
           <div className="site-image-actions">
             <button className="btn btn-outline btn-sm" disabled={uploading || !i} onClick={() => move(i, -1)}>Move up</button>
             <button className="btn btn-outline btn-sm" disabled={uploading || i === reviews.length - 1} onClick={() => move(i, 1)}>Move down</button>

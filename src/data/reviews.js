@@ -16,7 +16,7 @@ She looked absolutely adorable wearing it and received so many compliments! 🥰
 Thank you for creating such a beautiful outfit for my little girl. Definitely a piece to cherish! ❤️`,
   },
   {
-    author: 'Advait Mom',
+    author: "Advait's Mom",
     photo: 'sweater',
     alt: 'Advait wearing a handmade cream and red striped sweater',
     text: `Hey Expert Mommy,
