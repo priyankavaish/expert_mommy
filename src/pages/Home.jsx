@@ -1,3 +1,4 @@
+import CustomerReviews from '../components/CustomerReviews'
 import InstagramSection from '../components/InstagramSection'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Heart, Scissors, MessageCircle, Sparkles } from 'lucide-react'
@@ -31,6 +32,7 @@ export default function Home() {
    <div className="atelier-values"><div className="container"><span><Heart size={17}/> <Rich text={values('value1')}/></span><span><Scissors size={17}/> <Rich text={values('value2')}/></span><span><Sparkles size={17}/> <Rich text={values('value3')}/></span><span><MessageCircle size={17}/> <Rich text={values('value4')}/></span></div></div>
    <section className="atelier-section container reveal"><div className="collection-heading"><div><span className="eyebrow"><Rich text={feat('eyebrow')}/></span><h2><Rich text={feat('title')}/></h2></div><Link to="/shop" className="text-link"><Rich text={feat('link')}/></Link></div><p className="section-intro"><Rich text={feat('intro')}/></p><div className="knit-grid">{featured.map(p => <ProductCard key={p.id} product={p}/>)}</div><div className="view-more-wrap"><Link className="btn btn-outline" to="/shop"><Rich text={feat('button')}/> <ArrowRight size={16}/></Link></div></section>
    <HandmadeGallery />
+   <CustomerReviews />
    <MakerStory />
    <section className="atelier-section container reveal" id="custom"><div className="custom-panel"><div><span className="eyebrow"><Rich text={custom('eyebrow')}/></span><h2><Rich text={custom('title')}/></h2><p><Rich text={custom('text')}/></p><a className="btn btn-primary" href={customUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/> <Rich text={custom('button')}/></a></div><div className="custom-art"><img src={state.siteImages?.custom || imageSlots.custom.src} alt={state.siteImages?.custom ? "Custom handmade design" : imageSlots.custom.alt} loading="lazy"/><span className="handwritten"><Rich text={custom('handwriting')}/></span></div></div></section>
    <section className="how-section container reveal" id="how-to-order"><span className="eyebrow"><Rich text={how('eyebrow')}/></span><h2><Rich text={how('title')}/></h2><div className="how-grid">{[1, 2, 3].map(n => <div key={n}><span>{'0' + n}</span><h3><Rich text={how('step' + n + 'Title')}/></h3><p><Rich text={how('step' + n + 'Text')}/></p></div>)}</div><p className="order-note"><Rich text={how('note')}/></p></section>

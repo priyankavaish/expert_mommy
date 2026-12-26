@@ -109,6 +109,9 @@ export const contentSections = [
     },
   },
   {
+    id: 'reviews', title: 'Reviews', page: 'Home & Shop', images: [], fields: {},
+  },
+  {
     id: 'shop', title: 'Our Products page', page: 'Our Products', images: ['shopHero'],
     fields: {
       eyebrow: text('Banner small heading', 'THE HANDMADE EDIT'),

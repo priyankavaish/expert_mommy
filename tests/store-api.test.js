@@ -69,10 +69,15 @@ test('admin changes require a valid session and publish public data only', async
   assert.deepEqual(Object.keys(publicData), ['products', 'siteImages', 'handmadeGallery', 'siteContent', 'categories'])
   assert.deepEqual(publicData.siteContent, {})
   assert.deepEqual(publicData.categories, [])
-  const withText = { ...data, siteContent: { 'shop.title': 'New *title*' }, categories: [{ id: 'socks', name: 'Socks' }] }
+  const review = { author: 'Test', text: 'Loved it!', alt: 'Sweater', photo: image, makerNote: false }
+  const invalid = { ...data, reviews: [{ ...review, text: ' ' }] }
+  const current = (await (await call('admin/store', 'GET', undefined, cookie)).json()).revision
+  assert.equal((await call('admin/store', 'PUT', { revision: current, data: invalid }, cookie)).status, 400)
+  const withText = { ...data, reviews: [review, { ...review, photo: 'frock' }], siteContent: { 'shop.title': 'New *title*' }, categories: [{ id: 'socks', name: 'Socks' }] }
   const latest = (await (await call('admin/store', 'GET', undefined, cookie)).json()).revision
   assert.equal((await call('admin/store', 'PUT', { revision: latest, data: withText }, cookie)).status, 200)
   const published = await (await call('catalogue')).json()
+  assert.deepEqual(published.reviews, [{ ...review, photo: published.products[0].image }, { ...review, photo: 'frock' }])
   assert.equal(published.siteContent['shop.title'], 'New *title*')
   assert.deepEqual(published.categories, [{ id: 'socks', name: 'Socks' }])
   const badCategory = { ...withText, categories: [{ id: 'Bad Id', name: 'x' }] }

@@ -1,3 +1,4 @@
+import { defaultReviews, reviewPhoto } from '../../data/reviews'
 import { useState } from 'react'
 import { useStore } from '../../context/StoreContext'
 import { defaultGallery, imageSlots } from '../../data/siteImages'
@@ -72,8 +73,54 @@ function GalleryEditor({ gallery, setGallery, uploading, upload }) {
   )
 }
 
+function ReviewEditor({ reviews, edit, uploading, upload }) {
+  function update(index, patch) {
+    edit(list => list.map((item, i) => i === index ? { ...item, ...patch } : item))
+  }
+  function move(index, step) {
+    const next = [...reviews]
+    next.splice(index + step, 0, next.splice(index, 1)[0])
+    edit(next)
+  }
+  return (
+    <div className="site-content-group">
+      {!reviews.length && <p>The carousel is hidden until you add a review.</p>}
+      {reviews.map((r, i) => (
+        <div className="site-gallery-slide" key={i + ':' + r.photo.slice(-40)}>
+          <h3>Slide {i + 1}</h3>
+          <ImageEditor photo={{ src: reviewPhoto(r.photo) }} label="Review photo" upload={upload}
+            disabled={uploading} onChange={photo => update(i, { photo })} />
+          <label className="frow">Ordered by
+            <input className="finput" maxLength={100} value={r.author} onChange={e => update(i, { author: e.target.value })}/>
+          </label>
+          <label className="frow">Photo description
+            <input className="finput" maxLength={250} value={r.alt} onChange={e => update(i, { alt: e.target.value })}/>
+          </label>
+          <label className="frow">Source
+            <select className="finput" value={r.makerNote ? 'maker' : 'customer'} onChange={e => update(i, { makerNote: e.target.value === 'maker' })}>
+              <option value="customer">Customer review</option>
+              <option value="maker">From Expert Mommy</option>
+            </select>
+          </label>
+          <label className="frow">Text
+            <textarea rows={5} maxLength={3000} value={r.text} onChange={e => update(i, { text: e.target.value })}/>
+          </label>
+          <div className="site-image-actions">
+            <button className="btn btn-outline btn-sm" disabled={uploading || !i} onClick={() => move(i, -1)}>Move up</button>
+            <button className="btn btn-outline btn-sm" disabled={uploading || i === reviews.length - 1} onClick={() => move(i, 1)}>Move down</button>
+            <button className="btn btn-ghost btn-sm" disabled={uploading} onClick={() => edit(reviews.filter((_, j) => j !== i))}>Remove</button>
+          </div>
+        </div>
+      ))}
+      <button className="btn btn-outline" disabled={uploading || reviews.length >= 50}
+        onClick={() => edit([...reviews, { photo: '', author: '', alt: '', text: '', makerNote: false }])}>Add review</button>
+    </div>
+  )
+}
+
 export default function SiteImages() {
   const { state, saveSiteContent, toast } = useStore()
+  const [reviews, setReviews] = useState(state.reviews ?? defaultReviews)
   const [images, setImages] = useState(state.siteImages || {})
   const [gallery, setGallery] = useState(state.handmadeGallery ?? defaultGallery)
   const [content, setContent] = useState(state.siteContent || {})
@@ -99,12 +146,20 @@ export default function SiteImages() {
   const resetSection = () => {
     editContent(current => Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith(section.id + '.'))))
     editImages(current => Object.fromEntries(Object.entries(current).filter(([key]) => !section.images.includes(key))))
+    if (section.id === 'reviews') change(setReviews)(defaultReviews)
     if (section.gallery) editGallery(defaultGallery)
   }
 
   const save = async () => {
     const changed = Object.fromEntries(Object.entries(content).filter(([key, value]) => key in defaultContent && value !== defaultContent[key]))
-    if (await saveSiteContent(images, gallery, changed)) {
+    const missing = reviews.findIndex(r => !r.photo || !r.author.trim() || !r.text.trim())
+    if (missing >= 0) {
+      setActive('reviews')
+      toast('Add a photo, name and text to slide ' + (missing + 1), 'error')
+      return
+    }
+    const slides = reviews.map(r => ({ ...r, makerNote: Boolean(r.makerNote) }))
+    if (await saveSiteContent(images, gallery, slides, changed)) {
       setContent(changed)
       setDirty(false)
       toast('Website content published.')
@@ -131,7 +186,9 @@ export default function SiteImages() {
           <button type="button" className="btn btn-ghost btn-sm" disabled={uploading} onClick={resetSection}>Restore section defaults</button>
         </div>
 
-        <div className="site-content-group">
+        {section.id === 'reviews' ? (
+          <ReviewEditor reviews={reviews} edit={change(setReviews)} uploading={uploading} upload={upload} />
+        ) : <div className="site-content-group">
           <h3>Text</h3>
           {Object.entries(section.fields).map(([key, field]) => {
             const id = section.id + '.' + key
@@ -145,7 +202,7 @@ export default function SiteImages() {
               </label>
             )
           })}
-        </div>
+        </div>}
 
         {section.images.length > 0 && (
           <div className="site-content-group">

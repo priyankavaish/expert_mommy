@@ -1,0 +1,82 @@
+.review-heading, .review-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.review-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.review-heading h2 { margin: 0; }
+.review-controls { font-size: 14px; white-space: nowrap; }
+.review-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--primary-light);
+  color: var(--primary-hover);
+  background: white;
+  cursor: pointer;
+}
+.review-controls button:hover { background: var(--primary-lighter); }
+.review-card {
+  display: grid;
+  grid-template-columns: clamp(160px, 19vw, 220px) 1fr;
+  grid-template-rows: 1fr auto 1fr;
+  align-items: center;
+  column-gap: clamp(24px, 4vw, 64px);
+  padding: 18px 24px;
+  margin: 0;
+  border-radius: 24px;
+  background: var(--primary-lighter);
+}
+.review-card img {
+  grid-row: 1 / 4;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  border-radius: 16px;
+}
+.review-card blockquote {
+  grid-row: 2;
+  white-space: pre-line;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.review-card figcaption {
+  grid-row: 3;
+  align-self: start;
+  margin-top: 12px;
+  color: var(--primary-hover);
+}
+@media (max-width: 760px) {
+  .review-card { display: block; }
+  .review-card img { display: block; max-width: 140px; margin: 0 auto 14px; }
+}
+
+.atelier-section.customer-reviews { padding-block: 28px; }
+.review-copy { grid-row: 2; }
+.review-copy button {
+  color: var(--primary-hover);
+  background: transparent;
+  border: 0;
+  padding: 8px 0;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .review-card img, .review-copy { animation: review-in .4s ease-out; }
+  @keyframes review-in { from { opacity: 0; transform: translateX(12px); } }
+}
+@media (max-width: 760px) {
+  .review-card { padding: 16px; }
+  .review-controls { gap: 8px; }
+  .review-card blockquote { font-size: 15px; }
+}
+.review-copy p { margin: 10px 0 0; line-height: 1.5; }

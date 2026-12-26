@@ -48,6 +48,10 @@ function validateStore(data) {
       !isRecord(data.delivery) || !isRecord(data.siteImages) || !Object.values(data.siteImages).every(isPhoto) ||
       !(data.handmadeGallery === null || (Array.isArray(data.handmadeGallery) && data.handmadeGallery.length <= 50 &&
         data.handmadeGallery.every(photo => isRecord(photo) && isPhoto(photo.src) && isText(photo.label, 250)))) ||
+      !(data.reviews == null || (Array.isArray(data.reviews) && data.reviews.length <= 50 &&
+        data.reviews.every(r => isRecord(r) && isText(r.author, 100) && r.author.trim() &&
+          isText(r.text, 3000) && r.text.trim() && isText(r.alt, 250) && typeof r.makerNote === 'boolean' &&
+          (['frock', 'sweater', 'chinnaSet', 'spiralCap'].includes(r.photo) || isPhoto(r.photo))))) ||
       !(data.siteContent === undefined || (isRecord(data.siteContent) && Object.keys(data.siteContent).length <= 300 &&
         Object.entries(data.siteContent).every(([key, value]) => /^[a-z0-9]+\.[a-z0-9]+$/i.test(key) && isText(value, 3000)))) ||
       !(data.categories === undefined || (Array.isArray(data.categories) && data.categories.length <= 100 &&
@@ -115,6 +119,7 @@ async function prepareMedia(data) {
   const sources = [
     ...data.products.flatMap(product => product.images),
     ...Object.values(data.siteImages),
+    ...(data.reviews || []).map(r => r.photo),
     ...(data.handmadeGallery || []).map(photo => photo.src),
   ]
   const uploads = [...new Set(sources.filter(source => source.startsWith('data:')))]
@@ -133,6 +138,9 @@ async function prepareMedia(data) {
       ...data,
       products: data.products.map(product => ({ ...product, image: replace(product.image), images: product.images.map(replace) })),
       siteImages: Object.fromEntries(Object.entries(data.siteImages).map(([key, source]) => [key, replace(source)])),
+      reviews: data.reviews?.map(({ author, text, alt, makerNote, photo }) => ({
+        author, text, alt, makerNote, photo: replace(photo),
+      })),
       handmadeGallery: data.handmadeGallery?.map(photo => ({ ...photo, src: replace(photo.src) })) ?? null,
     },
   }
@@ -188,7 +196,7 @@ export async function onRequest({ request, env }) {
     }
     if (route === '/api/catalogue' && method === 'GET') {
       const { data } = await loadStore(env.DB)
-      return reply(data && { products: data.products, siteImages: data.siteImages, handmadeGallery: data.handmadeGallery, siteContent: data.siteContent || {}, categories: data.categories || [] })
+      return reply(data && { products: data.products, siteImages: data.siteImages, handmadeGallery: data.handmadeGallery, reviews: data.reviews, siteContent: data.siteContent || {}, categories: data.categories || [] })
     }
     if (!['/api/admin/login', '/api/admin/logout', '/api/admin/store'].includes(route)) {
       return reply({ error: 'API route not found.' }, 404)

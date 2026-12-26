@@ -1,3 +1,4 @@
+import CustomerReviews from '../components/CustomerReviews'
 import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
@@ -66,5 +67,7 @@ export default function Shop() {
      <button type="button" className="btn btn-outline" disabled={page === pageCount} onClick={() => changePage(page + 1)}>Next</button>
    </nav>
  )}
- <div className="collection-custom"><div><span className="eyebrow"><Rich text={t('customEyebrow')}/></span><h2><Rich text={t('customTitle')}/></h2><p><Rich text={t('customText')}/></p></div><a className="btn btn-outline" href={customUrl} target="_blank" rel="noopener noreferrer"><Rich text={t('customButton')}/></a></div></section></main>
+ <div className="collection-custom"><div><span className="eyebrow"><Rich text={t('customEyebrow')}/></span><h2><Rich text={t('customTitle')}/></h2><p><Rich text={t('customText')}/></p></div><a className="btn btn-outline" href={customUrl} target="_blank" rel="noopener noreferrer"><Rich text={t('customButton')}/></a></div></section>
+ <CustomerReviews />
+ </main>
 }

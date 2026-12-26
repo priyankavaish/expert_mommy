@@ -9,7 +9,7 @@ const ADMIN_ACTIONS = new Set([
 ])
 
 const defaultState = {
-  products: INITIAL_PRODUCTS, siteImages: {}, handmadeGallery: null, siteContent: {}, categories: [],
+  products: INITIAL_PRODUCTS, siteImages: {}, handmadeGallery: null, reviews: null, siteContent: {}, categories: [],
   cart: [], isAdminLoggedIn: false, checkingAdmin: true, catalogueError: false,
   orders: [], users: [], coupons: [], delivery: INITIAL_DELIVERY, toasts: [],
 }
@@ -38,8 +38,8 @@ async function api(path, method = 'GET', payload, signal) {
 }
 
 function getStoreData(state) {
-  const { products, siteImages, handmadeGallery, siteContent, categories, orders, users, coupons, delivery } = state
-  return { products, siteImages, handmadeGallery, siteContent: siteContent || {}, categories: categories || [], orders, users, coupons, delivery }
+  const { products, siteImages, handmadeGallery, reviews, siteContent, categories, orders, users, coupons, delivery } = state
+  return { products, siteImages, handmadeGallery, reviews, siteContent: siteContent || {}, categories: categories || [], orders, users, coupons, delivery }
 }
 
 const withCategory = (state, category) => !category || (state.categories || []).some(c => c.id === category.id)
@@ -184,7 +184,7 @@ export function StoreProvider({ children }) {
 
   const dispatch = action => ADMIN_ACTIONS.has(action.type) ? saveAction(action) : apply(action)
   const saveProduct = (product, isNew, category) => saveAction({ type: isNew ? 'ADD_PRODUCT' : 'UPDATE_PRODUCT', payload: product, category })
-  const saveSiteContent = (siteImages, handmadeGallery, siteContent) => saveAction({ type: 'SET_SITE_IMAGES', payload: { siteImages, handmadeGallery, siteContent } })
+  const saveSiteContent = (siteImages, handmadeGallery, reviews, siteContent) => saveAction({ type: 'SET_SITE_IMAGES', payload: { siteImages, handmadeGallery, reviews, siteContent } })
 
   return (
     <StoreContext.Provider value={{ state, dispatch, toast, saveProduct, saveSiteContent, loginAdmin, logoutAdmin }}>
